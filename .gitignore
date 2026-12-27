@@ -1,0 +1,23 @@
+# 构建产物
+build/
+*.apk
+*.idsig
+*.dex
+*.class
+
+# 签名与密钥
+debug.keystore
+*.keystore
+*.jks
+*.pem
+
+# 报表与截图（含真实测速数据/内网 IP）
+reports/
+preview/shots/
+*.xlsx
+
+# 编辑器与系统
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
