@@ -1,0 +1,53 @@
+#!/bin/bash
+### BEGIN INIT INFO
+# Provides:          netprobe-panel
+# Required-Start:    $local_fs $network
+# Required-Stop:     $local_fs
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: NetProbe 管理台 (8091)
+### END INIT INFO
+
+DIR=/home/aidlux/netprobe
+PORT=8091
+LOG=$DIR/panel.log
+
+alive() {
+    curl -s -m 2 -o /dev/null "http://127.0.0.1:$PORT/" 2>/dev/null
+}
+
+stop_it() {
+    pkill -f '[p]anel.py' >/dev/null 2>&1
+    sleep 1
+}
+
+start_it() {
+    mkdir -p "$DIR"
+    cd "$DIR" || exit 1
+    setsid nohup python3 panel.py "$PORT" >> "$LOG" 2>&1 &
+    sleep 2
+}
+
+case "$1" in
+    start)
+        if alive; then echo "netprobe-panel already up on $PORT"; exit 0; fi
+        start_it
+        alive && echo "netprobe-panel started on $PORT" || echo "netprobe-panel start FAILED"
+        ;;
+    stop)
+        stop_it
+        echo "netprobe-panel stopped"
+        ;;
+    restart)
+        stop_it
+        start_it
+        alive && echo "netprobe-panel restarted on $PORT" || echo "netprobe-panel restart FAILED"
+        ;;
+    status)
+        if alive; then echo "netprobe-panel: up on $PORT"; else echo "netprobe-panel: down"; fi
+        exit 0
+        ;;
+    *)
+        echo "usage: $0 {start|stop|restart|status}"
+        ;;
+esac

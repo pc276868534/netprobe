@@ -1,0 +1,36 @@
+#!/bin/bash
+### BEGIN INIT INFO
+# Provides:          netprobe-speedtest
+# Required-Start:    $local_fs $network
+# Required-Stop:     $local_fs
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: NetProbe 测速端点 (AIDLUX:8001)
+### END INIT INFO
+
+DIR=/home/aidlux/speedtest
+LOG=$DIR/server.init.log
+
+alive() {
+    curl -s -m 2 -o /dev/null http://127.0.0.1:8001/ping 2>/dev/null
+}
+
+case "$1" in
+    start)
+        if alive; then echo "netprobe-speedtest already up"; exit 0; fi
+        /bin/bash "$DIR/start.sh" >> "$LOG" 2>&1
+        ;;
+    stop)
+        pkill -f '[s]peedtest_server' >/dev/null 2>&1
+        ;;
+    restart)
+        pkill -f '[s]peedtest_server' >/dev/null 2>&1
+        sleep 1
+        /bin/bash "$DIR/start.sh" >> "$LOG" 2>&1
+        ;;
+    status)
+        if alive; then echo "netprobe-speedtest: up"; else echo "netprobe-speedtest: down"; fi
+        ;;
+    *)
+        ;;
+esac
